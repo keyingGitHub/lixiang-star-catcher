@@ -21,6 +21,10 @@
     --combo1:#ff3f96;
     --combo2:#1688f0;
     --font-num:"Baloo 2","Arial Rounded MT Bold","PingFang SC",system-ui,sans-serif;
+    --sat:env(safe-area-inset-top,0px);
+    --sar:env(safe-area-inset-right,0px);
+    --sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px);
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -49,7 +53,7 @@
   #ui{position:absolute;inset:0;z-index:10;pointer-events:none}
 
   /* ---------- HUD ---------- */
-  #hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:clamp(10px,2.2vh,22px) clamp(12px,2.4vw,34px);transition:opacity .3s ease, transform .3s ease}
+  #hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:calc(clamp(10px,2.2vh,22px) + var(--sat)) calc(clamp(12px,2.4vw,34px) + var(--sar)) clamp(10px,2.2vh,22px) calc(clamp(12px,2.4vw,34px) + var(--sal));transition:opacity .3s ease, transform .3s ease}
   #hud.hidden{opacity:0;transform:translateY(-14px)}
   .hud-left{display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
   .brand{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--panel);color:var(--panel-text);font-weight:900;font-size:clamp(12px,1.4vw,17px);letter-spacing:.06em;box-shadow:var(--shadow);border:2px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -97,7 +101,7 @@
   .icon-btn svg{width:52%;height:52%}
   .icon-btn.off{opacity:.6}
 
-  .hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:7px 18px;border-radius:999px;background:var(--panel);color:var(--panel-text);font-weight:800;font-size:clamp(12px,1.3vw,17px);box-shadow:var(--shadow);border:2px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .6s ease, transform .6s ease;white-space:nowrap;max-width:94vw;overflow:hidden}
+  .hint{position:absolute;left:50%;bottom:calc(8px + var(--sab));transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:7px 18px;border-radius:999px;background:var(--panel);color:var(--panel-text);font-weight:800;font-size:clamp(12px,1.3vw,17px);box-shadow:var(--shadow);border:2px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .6s ease, transform .6s ease;white-space:nowrap;max-width:94vw;overflow:hidden}
   .hint.hidden{opacity:0;transform:translate(-50%,10px)}
 
   /* ---------- popups & combo ---------- */
@@ -118,7 +122,7 @@
   /* ---------- overlays ---------- */
   .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:auto;transition:opacity .35s ease, visibility .35s ease}
   .overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
-  #menu{justify-content:space-between;padding:clamp(14px,3.6vh,40px) clamp(16px,4vw,48px) clamp(16px,3.6vh,36px);background:linear-gradient(180deg,rgba(70,150,255,.2) 0%,rgba(255,255,255,0) 36%,rgba(255,255,255,0) 62%,rgba(255,110,180,.24) 100%)}
+  #menu{justify-content:space-between;padding:calc(clamp(14px,3.6vh,40px) + var(--sat)) calc(clamp(16px,4vw,48px) + var(--sar)) calc(clamp(16px,3.6vh,36px) + var(--sab)) calc(clamp(16px,4vw,48px) + var(--sal));background:linear-gradient(180deg,rgba(70,150,255,.2) 0%,rgba(255,255,255,0) 36%,rgba(255,255,255,0) 62%,rgba(255,110,180,.24) 100%)}
   .hero-title{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:.5vh}
   .eyebrow{font-size:clamp(11px,1.3vw,16px);font-weight:900;letter-spacing:.2em;color:#fff;background:linear-gradient(90deg,#ff7ab8,#ffb300,#5ec8ff);padding:6px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(80,40,140,.25), inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(80,30,120,.35);white-space:nowrap}
   .title{margin:0;font-size:clamp(46px,min(10.5vw,17vh),150px);font-weight:900;line-height:1.08;letter-spacing:.04em;color:#ffb300;background:linear-gradient(180deg,#fffde7 0%,#fff176 22%,#ffc233 48%,#ff8a3d 68%,#ff4f9a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #ffffff) drop-shadow(0 8px 0 rgba(255,105,160,.9)) drop-shadow(0 16px 26px rgba(80,35,130,.35));animation:titleFloat 4s ease-in-out infinite alternate}
@@ -145,7 +149,7 @@
   .btn.mid{padding:12px 28px;font-size:clamp(15px,1.8vw,22px)}
   .menu-foot{font-size:clamp(11px,1.2vw,15px);font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(60,90,180,.6),0 4px 12px rgba(50,30,120,.4);text-align:center;opacity:.95}
 
-  #pause,#over{justify-content:center;background:rgba(40,20,90,.32);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:16px}
+  #pause,#over,#settings{justify-content:center;background:rgba(40,20,90,.32);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
   .card{width:min(92vw,640px);max-height:94vh;overflow:auto;padding:clamp(20px,3.4vh,38px) clamp(20px,3vw,44px);border-radius:36px;background:var(--panel-strong);border:2px solid var(--border);box-shadow:0 30px 80px rgba(40,15,90,.4),inset 0 2px 0 rgba(255,255,255,.7);color:var(--panel-text);text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.7vh,16px);animation:cardIn .4s cubic-bezier(.2,.9,.3,1.1)}
   @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
   .card h2{margin:0;font-size:clamp(28px,4.4vw,52px);font-weight:900;line-height:1.15;color:#ff8a3d;background:linear-gradient(180deg,#ffd86b,#ff8a3d 55%,#ff4f9a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 4px 0 rgba(200,90,150,.35))}
@@ -175,12 +179,12 @@
   .best-line{font-weight:800;font-size:clamp(13px,1.5vw,18px);opacity:.78}
   .best-line b{font-family:var(--font-num);font-size:1.25em;color:#ff8a1f}
 
-  .toast{position:absolute;left:50%;top:clamp(150px,22vh,210px);transform:translateX(-50%);padding:10px 22px;border-radius:999px;background:rgba(40,25,80,.88);color:#fff;font-weight:800;font-size:clamp(13px,1.4vw,17px);box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s ease, transform .3s ease;z-index:50;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  .toast{position:absolute;left:50%;top:calc(clamp(150px,22vh,210px) + var(--sat));transform:translateX(-50%);padding:10px 22px;border-radius:999px;background:rgba(40,25,80,.88);color:#fff;font-weight:800;font-size:clamp(13px,1.4vw,17px);box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s ease, transform .3s ease;z-index:50;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   .toast.hidden{opacity:0;transform:translate(-50%,-12px)}
 
   /* ---------- ultra-wide menu (超长大横屏): 左标题 / 中角色 / 右模式 ---------- */
   @media (min-aspect-ratio: 5/2) and (min-width: 1000px){
-    #menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,28%) minmax(0,1fr);align-items:center;column-gap:1.5vw;padding:3vh 3.6vw}
+    #menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,28%) minmax(0,1fr);align-items:center;column-gap:1.5vw;padding:calc(3vh + var(--sat)) calc(3.6vw + var(--sar)) calc(3vh + var(--sab)) calc(3.6vw + var(--sal))}
     .hero-title{grid-column:1;align-items:flex-start;text-align:left;margin:0;gap:10px;justify-self:start}
     .title{font-size:clamp(60px,min(8vw,21vh),180px)}
     .tagline{margin-top:8px;font-size:clamp(15px,1.5vw,26px)}
@@ -188,7 +192,7 @@
     .menu-actions{flex-direction:column;align-items:stretch;gap:clamp(10px,2vh,18px);width:min(30vw,360px)}
     .btn.large{min-width:0;width:100%;padding:12px 24px 11px;font-size:clamp(18px,1.9vw,28px);border-radius:28px}
     .menu-foot{text-align:right;max-width:360px;font-size:clamp(11px,1vw,14px)}
-    .howto{position:absolute;left:3.6vw;bottom:3.4vh;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 18px;font-size:clamp(12px,1vw,15px)}
+    .howto{position:absolute;left:calc(3.6vw + var(--sal));bottom:calc(3.4vh + var(--sab));flex-direction:column;align-items:flex-start;gap:6px;padding:12px 18px;font-size:clamp(12px,1vw,15px)}
   }
 
   /* 超长大横屏：HUD 与结算卡放大，二排也能看清 */
@@ -205,6 +209,43 @@
     .hint{font-size:clamp(14px,1.35vw,20px);padding:10px 24px}
     .card{width:min(70vw,760px)}
     .card h2{font-size:clamp(36px,3.8vw,60px)}
+  }
+
+  /* ---------- 设置入口 & 设置页 ---------- */
+  .menu-settings{position:absolute;top:calc(clamp(12px,2.6vh,24px) + var(--sat));right:calc(clamp(14px,2.4vw,32px) + var(--sar));pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:2px solid var(--border);background:var(--panel);color:var(--panel-text);font-family:inherit;font-weight:900;font-size:clamp(12px,1.3vw,16px);cursor:pointer;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .15s ease}
+  .menu-settings:hover{transform:translateY(-2px) scale(1.04)}
+  .menu-settings:active{transform:scale(.95)}
+  .menu-settings svg{width:1.25em;height:1.25em;flex:none}
+  .settings-card{width:min(92vw,780px);align-items:stretch;text-align:left;gap:clamp(8px,1.3vh,13px)}
+  .settings-card h2{text-align:center}
+  .set-creator{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 12px;padding:10px 16px;border-radius:18px;background:var(--row);border:2px solid var(--row-border)}
+  .set-label{font-weight:800;font-size:clamp(12px,1.3vw,16px);opacity:.7}
+  .set-name{font-weight:900;font-size:clamp(20px,2.4vw,30px);color:#ff4f9a;letter-spacing:.04em}
+  @media (prefers-color-scheme: dark){ .set-name{color:#ff9ecb} }
+  .set-work{font-weight:800;font-size:clamp(12px,1.4vw,17px);opacity:.85}
+  .set-toggles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .set-toggle{padding:9px 22px;font-size:clamp(14px,1.6vw,19px)}
+  .set-section{padding:10px 16px;border-radius:18px;background:var(--row);border:2px solid var(--row-border)}
+  .set-section h3{margin:0 0 6px;font-size:clamp(14px,1.6vw,19px);font-weight:900;color:#e56a00}
+  @media (prefers-color-scheme: dark){ .set-section h3{color:#ffc46b} }
+  .set-section p{margin:4px 0;font-size:clamp(12px,1.35vw,16px);line-height:1.55;font-weight:700;opacity:.88}
+
+  /* ---------- 左下 / 右下 半透明方向控制键（分别控制两位角色） ---------- */
+  .pad{position:absolute;bottom:calc(clamp(12px,2.4vh,20px) + var(--sab));display:flex;gap:clamp(8px,1vw,14px);pointer-events:none;z-index:12;transition:opacity .3s ease, visibility .3s ease}
+  .pad.hidden{opacity:0;visibility:hidden}
+  .pad-left{left:calc(clamp(14px,2.4vw,34px) + var(--sal))}
+  .pad-right{right:calc(clamp(14px,2.4vw,34px) + var(--sar))}
+  .pad-btn{pointer-events:auto;width:clamp(50px,4.8vw,70px);height:clamp(50px,4.8vw,70px);border-radius:50%;border:2px solid rgba(255,255,255,.62);background:rgba(255,255,255,.3);color:rgba(59,42,99,.78);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(60,30,110,.18);transition:transform .1s ease, background .12s ease;touch-action:none;user-select:none;-webkit-user-select:none;font:inherit;padding:0;-webkit-tap-highlight-color:transparent}
+  .pad-btn svg{width:46%;height:46%;display:block;pointer-events:none}
+  .pad-btn.active{background:rgba(255,255,255,.62);transform:scale(.94)}
+  .pad-right .pad-btn{color:rgba(20,72,130,.8)}
+  @media (prefers-color-scheme: dark){
+    .pad-btn{background:rgba(34,24,72,.42);color:rgba(255,255,255,.86);border-color:rgba(255,255,255,.36)}
+    .pad-btn.active{background:rgba(64,48,128,.7)}
+  }
+  @media (max-width: 820px), (max-aspect-ratio: 1/1){
+    .pad-btn{width:46px;height:46px}
+    .pad{gap:6px}
   }
 
   /* ---------- responsive ---------- */
@@ -225,7 +266,7 @@
   }
   /* 竖屏：操作提示挪到上方，避免挡住底部的两个角色 */
   @media (max-aspect-ratio: 1/1){
-    .hint{top:clamp(150px,20vh,200px);bottom:auto;font-size:12px;padding:7px 14px;white-space:normal;text-align:center;line-height:1.35;border-radius:16px;max-width:92vw}
+    .hint{top:calc(clamp(150px,20vh,200px) + var(--sat));bottom:auto;font-size:12px;padding:7px 14px;white-space:normal;text-align:center;line-height:1.35;border-radius:16px;max-width:92vw}
   }
   @media (max-height: 560px){
     .title{font-size:clamp(38px,15vh,84px)}
@@ -234,7 +275,7 @@
     .howto{display:none}
     .btn.large{padding:9px 20px 8px;min-width:150px;font-size:18px}
     .hero-title{gap:3px}
-    #menu{padding-top:10px;padding-bottom:10px}
+    #menu{padding-top:calc(10px + var(--sat));padding-bottom:calc(10px + var(--sab))}
     .menu-bottom{gap:8px}
   }
 </style>
@@ -259,6 +300,7 @@
         <div class="hearts hidden" id="hearts"></div>
       </div>
       <div class="hud-right">
+        <button class="icon-btn" id="btnSettings" aria-label="设置" title="设置"></button>
         <button class="icon-btn" id="btnSound" aria-label="声音开关" title="声音开关"></button>
         <button class="icon-btn" id="btnFull" aria-label="全屏" title="全屏"></button>
         <button class="icon-btn" id="btnPause" aria-label="暂停" title="暂停"></button>
@@ -266,6 +308,14 @@
     </header>
 
     <div id="hint" class="hint hidden"></div>
+    <div id="padLeft" class="pad pad-left hidden" aria-label="粉粉方向键">
+      <button class="pad-btn" data-pad="0" data-dir="-1" aria-label="粉粉向左"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="pad-btn" data-pad="0" data-dir="1" aria-label="粉粉向右"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5L16.5 12 9 19.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div id="padRight" class="pad pad-right hidden" aria-label="蓝蓝方向键">
+      <button class="pad-btn" data-pad="1" data-dir="-1" aria-label="蓝蓝向左"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="pad-btn" data-pad="1" data-dir="1" aria-label="蓝蓝向右"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5L16.5 12 9 19.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
     <div id="comboLayer"></div>
     <div id="popups"></div>
 
@@ -273,6 +323,7 @@
 
     <!-- 首页 -->
     <section id="menu" class="overlay">
+      <button class="menu-settings" id="btnSettingsMenu" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>设置</button>
       <div class="hero-title">
         <div class="eyebrow">✦ 车机大屏 · 3D 互动小游戏 ✦</div>
         <h1 class="title">星糖捕手</h1>
@@ -304,6 +355,7 @@
         <div class="card-actions">
           <button class="btn primary mid" id="btnContinue">继续游戏</button>
           <button class="btn ghost mid" id="btnRestart">重新开始</button>
+          <button class="btn ghost mid" id="btnPauseSettings">设置</button>
           <button class="btn ghost mid" id="btnPauseHome">返回首页</button>
         </div>
       </div>
@@ -319,6 +371,40 @@
         <div class="card-actions">
           <button class="btn primary mid" id="btnAgain">再来一局</button>
           <button class="btn ghost mid" id="btnHome">返回首页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 设置（原创展示：创作者昵称与理想社区投稿账号一致） -->
+    <section id="settings" class="overlay hidden">
+      <div class="card settings-card">
+        <h2>设置</h2>
+        <div class="set-creator">
+          <span class="set-label">创作者</span>
+          <strong class="set-name" id="setCreator">孙宏良</strong>
+          <span class="set-work">《星糖捕手 · Star Candy Catcher》</span>
+        </div>
+        <div class="set-toggles">
+          <button class="btn ghost mid set-toggle" id="setSound">声音：开</button>
+          <button class="btn ghost mid set-toggle" id="setFull">全屏显示</button>
+        </div>
+        <div class="set-section">
+          <h3>玩法与操作</h3>
+          <p>亲子合作（推荐）：左半屏控「粉粉」、右半屏控「蓝蓝」，两人同时滑动，共享得分与 3 颗爱心；小煤球扣 1 颗心并按大小扣分，爱心可回心。</p>
+          <p>单人挑战：一人控制「粉粉」；双人对抗：左右半屏各自计分，60 秒定胜负。</p>
+          <p>触屏滑动即可游玩，也可按住左下角 / 右下角的半透明方向键分别控制「粉粉」「蓝蓝」；同时支持键盘（单人 A/D 或 ←/→；双人 粉粉 A/D、蓝蓝 ←/→）与手柄（手柄 0 控粉粉，手柄 1 控蓝蓝）。</p>
+        </div>
+        <div class="set-section">
+          <h3>原创与版权声明</h3>
+          <p>本作品为原创网页小游戏，全部画面与音效均由代码原创生成，不使用任何外部图片、模型或音频素材。</p>
+          <p>角色为「理想同学」毛绒风格的程序化致敬造型，非官方模型资源；「理想同学」相关权益归理想汽车所有。</p>
+        </div>
+        <div class="set-section">
+          <h3>隐私说明</h3>
+          <p>本作品为纯静态单页，不联网、不登录、不读取车辆数据，不收集任何个人信息；仅在浏览器本地保存最高分与声音开关偏好。</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn primary mid" id="btnSettingsClose">关闭</button>
         </div>
       </div>
     </section>
@@ -341,7 +427,7 @@
 <script>
 /* =====================================================================
  * 星糖捕手 · Star Candy Catcher
- * 3D 卡通接物小游戏（three.js r128 / 无外部素材 / 适配车机超长大横屏）
+ * 3D 卡通接物小游戏（无外部素材 / 适配车机超长大横屏）
  * 模式：亲子合作（推荐）/ 单人挑战 / 双人对抗
  * ===================================================================== */
 (function () {
@@ -354,9 +440,6 @@
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const TAU = Math.PI * 2;
 
-  /* ---------------- 调试用自动试玩（?bot=1&speed=4） ---------------- */
-  const BOT = /[?&]bot=1/.test(location.search);
-  const TIME_SCALE = BOT ? clamp(Number((location.search.match(/[?&]speed=([\d.]+)/) || [])[1] || 1), 1, 8) : 1;
 
   /* ---------------- 本地存储 ---------------- */
   const store = {
@@ -530,7 +613,7 @@
   })();
 
   /* =====================================================================
-   * three.js 场景
+   * 3D 场景
    * ===================================================================== */
   const canvas = document.getElementById('stage');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -1467,13 +1550,15 @@
   const ui = {
     hud: $('#hud'), scores: $('#scores'), timer: $('#timer'), timeNum: $('#timeNum'), timerFill: $('#timerFill'),
     hearts: $('#hearts'), heartEls: [],
-    btnSound: $('#btnSound'), btnFull: $('#btnFull'), btnPause: $('#btnPause'),
+    btnSound: $('#btnSound'), btnFull: $('#btnFull'), btnPause: $('#btnPause'), btnSettings: $('#btnSettings'), btnSettingsMenu: $('#btnSettingsMenu'),
     hint: $('#hint'), comboLayer: $('#comboLayer'), popups: $('#popups'), countdown: $('#countdown'), countdownText: $('#countdownText'),
     menu: $('#menu'), btnCoop: $('#btnCoop'), btnSingle: $('#btnSingle'), btnVersus: $('#btnVersus'),
     bestCoop: $('#bestCoop'), bestSingle: $('#bestSingle'), bestVersus: $('#bestVersus'),
     pause: $('#pause'), btnContinue: $('#btnContinue'), btnRestart: $('#btnRestart'), btnPauseHome: $('#btnPauseHome'),
     over: $('#over'), overTitle: $('#overTitle'), overWinner: $('#overWinner'), resultRows: $('#resultRows'), overContrib: $('#overContrib'),
-    btnAgain: $('#btnAgain'), btnHome: $('#btnHome'),
+    btnAgain: $('#btnAgain'), btnHome: $('#btnHome'), btnPauseSettings: $('#btnPauseSettings'),
+    settings: $('#settings'), btnSettingsClose: $('#btnSettingsClose'), setSound: $('#setSound'), setFull: $('#setFull'), setCreator: $('#setCreator'),
+    padLeft: $('#padLeft'), padRight: $('#padRight'),
     toast: $('#toast'), flash: $('#flash'), rainbow: $('#rainbowFlash'), bgm: $('#bgm')
   };
 
@@ -1483,7 +1568,8 @@
     soundOn: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.2 8.6a4.8 4.8 0 0 1 0 6.8M19 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     soundOff: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 9.2l5 5.6M21.5 9.2l-5 5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     expand: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    pause: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.4" height="14" rx="1.6" fill="currentColor"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.6" fill="currentColor"/></svg>'
+    pause: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.4" height="14" rx="1.6" fill="currentColor"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.6" fill="currentColor"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
   };
   ui.hearts.innerHTML = HEART_SVG + HEART_SVG + HEART_SVG;
   ui.heartEls = Array.from(ui.hearts.children);
@@ -1498,8 +1584,30 @@
   };
   const lastShown = { s1: -1, s2: -1, time: -1, hearts: -1 };
   const items = [];
-  const input = { keys: {} };
+  const input = { keys: {}, padHold: [0, 0] };
   const pointerZones = new Map();
+  const padPointers = new Map();
+  const padEls = [];
+
+  function refreshPads() {
+    input.padHold[0] = 0; input.padHold[1] = 0;
+    padPointers.forEach((v) => { input.padHold[v.pad] = v.dir; });
+    padEls.forEach((el) => {
+      const pad = Number(el.getAttribute('data-pad')), dir = Number(el.getAttribute('data-dir'));
+      let on = false;
+      padPointers.forEach((v) => { if (v.pad === pad && v.dir === dir) on = true; });
+      el.classList.toggle('active', on);
+    });
+  }
+  function showPads(visible) {
+    if (!visible) {
+      padPointers.clear(); refreshPads();
+      ui.padLeft.classList.add('hidden'); ui.padRight.classList.add('hidden');
+      return;
+    }
+    ui.padLeft.classList.remove('hidden');
+    ui.padRight.classList.toggle('hidden', state.mode === 'single');
+  }
 
   const multiplier = (combo) => 1 + Math.min(4, Math.floor(combo / 5)) * 0.5;
 
@@ -1588,6 +1696,8 @@
     ui.hud.classList.add('hidden');
     ui.hint.classList.add('hidden');
     ui.countdown.classList.add('hidden');
+    ui.settings.classList.add('hidden');
+    showPads(false);
     ui.comboLayer.innerHTML = '';
     applyMenuPose();
     updateBestLabels();
@@ -1616,9 +1726,9 @@
   }
 
   function updateHint() {
-    if (state.mode === 'single') ui.hint.textContent = '👆 滑动屏幕带「粉粉」接住星星糖 · 也可用 ← → 键 / 手柄';
-    else if (state.mode === 'coop') ui.hint.textContent = '👆 左半屏控制「粉粉」· 右半屏控制「蓝蓝」· 两人可同时滑动';
-    else ui.hint.textContent = '👆 左半屏控制「粉粉」· 右半屏控制「蓝蓝」· 键盘 A/D 与 ←/→';
+    if (state.mode === 'single') ui.hint.textContent = '👆 滑动屏幕或按住左下角方向键，带「粉粉」接住星星糖';
+    else if (state.mode === 'coop') ui.hint.textContent = '👆 左半屏滑动 / 左下角按键控「粉粉」· 右半屏滑动 / 右下角按键控「蓝蓝」';
+    else ui.hint.textContent = '👆 左半屏 / 左下角按键控「粉粉」· 右半屏 / 右下角按键控「蓝蓝」';
   }
 
   function startGame(mode) {
@@ -1635,8 +1745,10 @@
     ui.menu.classList.add('hidden');
     ui.over.classList.add('hidden');
     ui.pause.classList.add('hidden');
+    ui.settings.classList.add('hidden');
     ui.hud.classList.remove('hidden');
     ui.countdown.classList.remove('hidden');
+    showPads(true);
     ui.comboLayer.innerHTML = '';
     ui.timer.classList.remove('urgent');
     ui.countdownText.classList.remove('go');
@@ -1882,44 +1994,17 @@
     if (b[14] && b[14].pressed) ax -= 1;
     return clamp(ax, -1, 1);
   }
-  function botTarget(p, bounds) {
-    const cy = p.baseY + 0.3;
-    const speed = Math.max(9.5, world.fieldHalfW * 1.1) * 0.95;
-    let best = null, bestVal = -1e9;
-    for (const it of items) {
-      if (it.decor) continue;
-      if (it.x < bounds[0] - 0.2 || it.x > bounds[1] + 0.2) continue;
-      if (it.y < cy - 0.2) continue;
-      const tFall = Math.max(0, (it.y - cy) / Math.max(0.5, it.vy));
-      const tReach = Math.abs(it.x - p.x) / speed;
-      if (tReach > tFall + 0.2) continue;
-      let val = it.type === 'bomb' ? -(40 + (it.penaltyShared || 20)) : it.type === 'lucky' ? 60 : it.type === 'gem' ? it.points : it.type === 'heart' ? (state.mode !== 'versus' && state.hearts < 3 ? 50 : 15) : 10;
-      val -= tFall * 4;
-      if (val > bestVal) { bestVal = val; best = it; }
-    }
-    if (best) return best.x;
-    let nearest = null, nd = 1e9;
-    for (const it of items) {
-      if (it.decor || it.type === 'bomb') continue;
-      if (it.x < bounds[0] - 0.2 || it.x > bounds[1] + 0.2) continue;
-      const d = Math.abs(it.x - p.x);
-      if (d < nd) { nd = d; nearest = it; }
-    }
-    return nearest ? nearest.x : (bounds[0] + bounds[1]) / 2;
-  }
   function updatePlayerInput(dt) {
     const P1 = players[0], P2 = players[1];
     const speed = Math.max(9.5, world.fieldHalfW * 1.1);
     const k = input.keys;
-    if (BOT) {
-      for (const p of players) if (p.active) p.targetX = botTarget(p, boundsFor(p.index));
-    } else if (state.mode === 'single') {
-      let dir = (k['ArrowRight'] || k['KeyD'] ? 1 : 0) - (k['ArrowLeft'] || k['KeyA'] ? 1 : 0);
+if (state.mode === 'single') {
+      let dir = (k['ArrowRight'] || k['KeyD'] ? 1 : 0) - (k['ArrowLeft'] || k['KeyA'] ? 1 : 0) + input.padHold[0];
       const gp = getPad(0); if (gp) dir += padAxis(gp);
       if (dir) { const b = boundsFor(0); P1.targetX = clamp(P1.targetX + clamp(dir, -1, 1) * speed * dt, b[0], b[1]); }
     } else {
-      let d1 = (k['KeyD'] ? 1 : 0) - (k['KeyA'] ? 1 : 0);
-      let d2 = (k['ArrowRight'] ? 1 : 0) - (k['ArrowLeft'] ? 1 : 0);
+      let d1 = (k['KeyD'] ? 1 : 0) - (k['KeyA'] ? 1 : 0) + input.padHold[0];
+      let d2 = (k['ArrowRight'] ? 1 : 0) - (k['ArrowLeft'] ? 1 : 0) + input.padHold[1];
       const g1 = getPad(0), g2 = getPad(1);
       if (g1) d1 += padAxis(g1);
       if (g2) d2 += padAxis(g2);
@@ -1963,7 +2048,7 @@
   }
   function onPointerMove(e) {
     if (pointerZones.has(e.pointerId)) { applyPointer(e.clientX, pointerZones.get(e.pointerId)); return; }
-    if (state.mode === 'single' && e.pointerType === 'mouse' && (state.phase === 'playing' || state.phase === 'countdown')) applyPointer(e.clientX, 0);
+    if (state.mode === 'single' && e.pointerType === 'mouse' && !input.padHold[0] && !input.padHold[1] && (state.phase === 'playing' || state.phase === 'countdown')) applyPointer(e.clientX, 0);
   }
   function onPointerEnd(e) { pointerZones.delete(e.pointerId); }
 
@@ -1974,15 +2059,37 @@
   canvas.addEventListener('lostpointercapture', onPointerEnd);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  /* ---------- 左下 / 右下 半透明方向键（支持多指同时按住） ---------- */
+  document.querySelectorAll('.pad-btn').forEach((el) => {
+    padEls.push(el);
+    el.addEventListener('pointerdown', (e) => {
+      if (state.phase !== 'playing' && state.phase !== 'countdown') return;
+      e.preventDefault();
+      e.stopPropagation();
+      Sound.unlock();
+      const pad = Number(el.getAttribute('data-pad')), dir = Number(el.getAttribute('data-dir'));
+      padPointers.set(e.pointerId, { pad, dir });
+      refreshPads();
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    const end = (e) => { if (padPointers.delete(e.pointerId)) refreshPads(); };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
   window.addEventListener('keydown', (e) => {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(e.code) >= 0) e.preventDefault();
     input.keys[e.code] = true;
     Sound.unlock();
     if (e.repeat) return;
     if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (!ui.settings.classList.contains('hidden')) { closeSettings(); return; }
       if (state.phase === 'playing' || state.phase === 'countdown') pauseGame();
       else if (state.phase === 'paused') resumeGame();
     }
+    if (!ui.settings.classList.contains('hidden')) return;
     if (state.phase === 'menu' && (e.code === 'Enter' || e.code === 'Space') && e.target === document.body) startGame('coop');
     if (state.phase === 'over' && e.code === 'Enter' && e.target === document.body) startGame(state.mode);
   });
@@ -2005,6 +2112,7 @@
     state.phase = 'paused';
     app.dataset.phase = 'paused';
     ui.pause.classList.remove('hidden');
+    showPads(false);
     Sound.bgmPause();
     Sound.sfx.click();
   }
@@ -2013,6 +2121,7 @@
     state.phase = state.pausedFrom;
     app.dataset.phase = state.phase;
     ui.pause.classList.add('hidden');
+    showPads(true);
     last = performance.now();
     Sound.unlock();
     Sound.bgmPlay();
@@ -2041,9 +2150,28 @@
     if (!fn) return;
     try { const p = fn.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {}
   }
-  function onFullChange() { setTimeout(resize, 80); }
+  function onFullChange() { setTimeout(resize, 80); updateSettingsUI(); }
   document.addEventListener('fullscreenchange', onFullChange);
   document.addEventListener('webkitfullscreenchange', onFullChange);
+
+  /* ---------- 设置页（原创展示：创作者信息 + 声明 + 开关） ---------- */
+  function updateSettingsUI() {
+    if (!ui.setSound) return;
+    ui.setSound.textContent = '声音：' + (Sound.isMuted() ? '关' : '开');
+    ui.setFull.textContent = isFull() ? '退出全屏' : '全屏显示';
+  }
+  function openSettings() {
+    Sound.unlock();
+    if (state.phase === 'playing' || state.phase === 'countdown') pauseGame();
+    updateSettingsUI();
+    ui.settings.classList.remove('hidden');
+    Sound.sfx.click();
+  }
+  function closeSettings() {
+    if (ui.settings.classList.contains('hidden')) return;
+    ui.settings.classList.add('hidden');
+    Sound.sfx.click();
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -2057,6 +2185,7 @@
   function updateSoundIcon() {
     ui.btnSound.innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
     ui.btnSound.classList.toggle('off', muted);
+    updateSettingsUI();
   }
 
   /* ---------- 按钮绑定 ---------- */
@@ -2084,7 +2213,23 @@
     updateSoundIcon();
     if (!Sound.isMuted()) Sound.sfx.click();
   });
-  ui.btnFull.addEventListener('click', (e) => { e.currentTarget.blur(); toggleFullscreen(); });
+  ui.btnFull.addEventListener('click', (e) => { e.currentTarget.blur(); toggleFullscreen(); updateSettingsUI(); });
+  ui.btnSettings.addEventListener('click', (e) => { e.currentTarget.blur(); openSettings(); });
+  ui.btnSettingsMenu.addEventListener('click', (e) => { e.currentTarget.blur(); openSettings(); });
+  ui.btnPauseSettings.addEventListener('click', (e) => { e.currentTarget.blur(); openSettings(); });
+  ui.btnSettingsClose.addEventListener('click', (e) => { e.currentTarget.blur(); closeSettings(); });
+  ui.setSound.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    Sound.unlock();
+    Sound.setMuted(!Sound.isMuted());
+    updateSoundIcon();
+    if (!Sound.isMuted()) Sound.sfx.click();
+  });
+  ui.setFull.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    toggleFullscreen();
+    setTimeout(updateSettingsUI, 150);
+  });
 
   /* ---------- 每帧更新 ---------- */
   let clockT = 0;
@@ -2106,8 +2251,7 @@
       ui.countdownText.style.animation = '';
       if (label === 'GO!') Sound.sfx.go(); else Sound.sfx.count();
     }
-    if (!BOT) updatePlayerInput(dt);
-    else updatePlayerInput(dt);
+    updatePlayerInput(dt);
     if (state.countdown <= 0) {
       state.phase = 'playing';
       app.dataset.phase = 'playing';
@@ -2292,6 +2436,7 @@
     if (state.phase !== 'playing') return;
     state.phase = 'over';
     app.dataset.phase = 'over';
+    showPads(false);
     clearItems();
     ui.hint.classList.add('hidden');
     ui.countdown.classList.add('hidden');
@@ -2357,7 +2502,6 @@
     last = now;
     if (dt > 0.05) dt = 0.05;
     if (dt < 0) dt = 0;
-    dt *= TIME_SCALE;
 
     if (state.phase !== 'paused') {
       clockT += dt;
@@ -2392,6 +2536,7 @@
   ui.btnSound.innerHTML = muted ? ICONS.soundOff : ICONS.soundOn;
   ui.btnFull.innerHTML = ICONS.expand;
   ui.btnPause.innerHTML = ICONS.pause;
+  ui.btnSettings.innerHTML = ICONS.gear;
   ui.btnSound.classList.toggle('off', muted);
 
   initBackground();
@@ -2405,8 +2550,6 @@
   window.addEventListener('orientationchange', () => setTimeout(resize, 220));
   requestAnimationFrame(frame);
 
-  // 调试接口（不影响正常游戏）
-  window.__starCatcher = { state, world, players, items, startGame, endGame, pauseGame, resumeGame, showMenu };
 })();
 
 </script>
