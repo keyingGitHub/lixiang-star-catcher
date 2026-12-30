@@ -5268,7 +5268,8 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
       score: 0, combo: 0, bestCombo: 0, catches: 0, pulse: 0,
       phase: index * 1.7, blinkT: rand(1, 3), blink: 0,
       active: false, visible: false, trailT: 0, tilt: 0, turn: 0,
-      introT: 0, introDur: 0.85, introDone: true
+      introT: 0, introDur: 0.85, introDone: true,
+      act: null, vx: 0, prevX: 0
     };
   }
   const players = [createPlayer(THEMES[0], 0), createPlayer(THEMES[1], 1)];
@@ -5347,6 +5348,7 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
   function playerEntrance(p, withLabel) {
     if (!p) return;
     p.introT = 0.85; p.introDur = 0.85; p.introDone = false;
+    p.act = null; p.vx = 0; p.prevX = p.x;
     if (state.phase === 'menu' || p.visible) {
       burst(p.x, p.baseY + 0.15, p.theme.css, 20, 1.15);
       ringFx(p.x, p.baseY, p.theme.glow, 1.55);
@@ -5590,7 +5592,7 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
     ui.countdownText.classList.remove('go');
 
     const P1 = players[0], P2 = players[1];
-    for (const p of players) { p.score = 0; p.combo = 0; p.bestCombo = 0; p.catches = 0; p.pulse = 0; p.visible = false; p.active = false; p.trailT = 0; }
+    for (const p of players) { p.score = 0; p.combo = 0; p.bestCombo = 0; p.catches = 0; p.pulse = 0; p.visible = false; p.active = false; p.trailT = 0; p.act = null; p.vx = 0; p.prevX = p.x; }
     const half = world.fieldHalfW / 2;
     P1.visible = true; P1.active = true;
     P1.targetBaseY = world.playerY; P1.targetScale = world.playerScale;
@@ -5764,6 +5766,17 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
     items.push(makeItem(type, x, world.spawnY, { vy: speed }));
   }
 
+  /* ---------- 程序化动作层（无骨骼模型也能做动作：挤压拉伸 + 弹跳 + 抖动 + 欢呼） ---------- */
+  const ACT_PRIORITY = { hurt: 3, cheer: 2, catch: 1, win: 4, lose: 4 };
+  function playAct(p, type, dur) {
+    if (!p) return;
+    const cur = p.act;
+    if (cur && cur.dur === Infinity) return; // 结算动作不被覆盖
+    if (cur && (ACT_PRIORITY[cur.type] || 0) > (ACT_PRIORITY[type] || 0) && cur.t < cur.dur) return;
+    if (type === 'cheer') dur = 0.85; else if (type === 'catch') dur = 0.52; else if (type === 'hurt') dur = 0.5;
+    p.act = { type, t: 0, dur };
+  }
+
   /* ---------- 接住判定 ---------- */
   function onCatch(it, p) {
     const shared = state.mode !== 'versus';
@@ -5781,6 +5794,7 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
         state.timeLeft = Math.max(0, state.timeLeft - penTime);
         popup(it.x, it.y, '-' + penVersus, '#ff4d6d', true, true);
       }
+      playAct(p, 'hurt', 0.5);
       state.shake = 0.55; state.redFlash = 0.85;
       burst(it.x, it.y, '#ff6a7e', 18, 1.1);
       ringFx(it.x, it.y, '#ff4d6d', 1.2);
@@ -5809,6 +5823,7 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
     }
     if (shared) state.score += pts; else p.score += pts;
     p.pulse = 1;
+    playAct(p, 'catch', 0.52);
 
     if (t === 'lucky') { state.timeLeft = Math.min(90, state.timeLeft + 3); luckyFx(); }
 
@@ -5819,6 +5834,7 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
     if (combo % 5 === 0) {
       const prefix = shared ? (state.mode === 'coop' ? '配合默契！' : '') : p.theme.name;
       comboBanner(prefix, combo, mult);
+      playAct(p, 'cheer', 0.85);
     }
     if (t === 'lucky') Sound.sfx.lucky(); else Sound.sfx.collect(combo, t);
     updateHUD(false);
@@ -6230,8 +6246,69 @@ if (state.mode === 'single') {
       let eyeY = 1.15;
       if (p.blink > 0) { p.blink -= dt; eyeY = 0.12; }
 
+      // ---- 程序化动作层：呼吸 / 惯性 / 接住弹跳 / 受伤抖动 / 连击欢呼 / 结算胜负 ----
+      const instVx = dt > 0.0001 ? (p.x - p.prevX) / dt : 0;
+      p.prevX = p.x;
+      p.vx += (instVx - p.vx) * (1 - Math.exp(-12 * dt));
+      let sx = 1, sy = 1, sz = 1, dy = 0, rotZ = 0, rotY = 0, offX = 0;
+      // 待机呼吸 + 轻微摇摆
+      const breath = Math.sin(t * 2.6 + p.phase);
+      sy *= 1 + breath * 0.032; sx *= 1 - breath * 0.022; sz *= 1 - breath * 0.022;
+      rotZ += Math.sin(t * 1.25 + p.phase * 1.3) * (playingLike ? 0.018 : 0.03);
+      // 移动惯性：加速/急停时沿运动方向拉伸、垂直方向压扁，配合倾斜
+      if (playingLike && p.active) {
+        const speedK = clamp(Math.abs(p.vx) * 0.045, 0, 0.11);
+        sx *= 1 + speedK; sz *= 1 + speedK; sy *= 1 - speedK * 0.6;
+        rotZ += clamp(-p.vx * 0.02, -0.12, 0.12);
+      }
+      if (p.act) {
+        const a = p.act;
+        a.t += dt;
+        const u = a.dur === Infinity ? 1 : clamp(a.t / a.dur, 0, 1);
+        if (a.type === 'catch') {
+          if (u < 0.24) { // 预压蓄力
+            const k = Math.sin((u / 0.24) * Math.PI * 0.5);
+            sy *= 1 - 0.17 * k; sx *= 1 + 0.13 * k; sz *= 1 + 0.11 * k;
+          } else if (u < 0.64) { // 跃起
+            const k = (u - 0.24) / 0.4, j = Math.sin(k * Math.PI);
+            dy += 0.42 * j * (1 - 0.15 * k);
+            sy *= 1 + 0.15 * j; sx *= 1 - 0.08 * j; sz *= 1 - 0.08 * j;
+            rotZ += Math.sin(k * Math.PI) * 0.06;
+          } else { // 落定回弹
+            const k = (u - 0.64) / 0.36, j = Math.sin(k * Math.PI);
+            sy *= 1 - 0.06 * j; sx *= 1 + 0.045 * j; sz *= 1 + 0.045 * j;
+          }
+        } else if (a.type === 'hurt') {
+          const k = Math.sin(Math.min(1, u * 1.15) * Math.PI);
+          const decay = 1 - u;
+          offX += Math.sin(u * Math.PI * 14 + p.phase) * 0.16 * decay;
+          sy *= 1 - 0.24 * k; sx *= 1 + 0.12 * k; sz *= 1 + 0.1 * k;
+          rotZ += Math.sin(u * Math.PI * 12) * 0.07 * decay;
+          dy -= 0.08 * k;
+        } else if (a.type === 'cheer') {
+          const hop = Math.abs(Math.sin(u * Math.PI * 2)) * (1 - u * 0.22);
+          dy += hop * 0.34;
+          sy *= 1 + 0.12 * hop; sx *= 1 - hop * 0.06; sz *= 1 - hop * 0.06;
+          rotY += Math.sin(u * Math.PI * 2) * 0.34 * (1 - u * 0.3);
+          rotZ += Math.sin(u * Math.PI * 2) * 0.05;
+        } else if (a.type === 'win') {
+          const hop = Math.abs(Math.sin(a.t * 5.2 + p.phase));
+          const land = Math.pow(1 - hop, 4);
+          dy += hop * 0.3;
+          sy *= 1 + 0.13 * hop; sx *= 1 - hop * 0.07; sz *= 1 - hop * 0.07;
+          sy *= 1 - 0.1 * land; sx *= 1 + 0.08 * land; sz *= 1 + 0.07 * land;
+          rotY += Math.sin(a.t * 3.4 + p.phase) * 0.2;
+          rotZ += Math.sin(a.t * 5.2 + p.phase) * 0.05;
+        } else if (a.type === 'lose') {
+          const sink = Math.min(1, a.t * 1.6);
+          sy *= 1 - 0.1 * sink; sx *= 1 + 0.07 * sink; sz *= 1 + 0.06 * sink;
+          dy -= 0.06 * sink;
+          rotZ += Math.sin(a.t * 2.2 + p.phase) * 0.07 * sink;
+          rotY += Math.sin(a.t * 1.4 + p.phase) * 0.08 * sink;
+        }
+        if (a.dur !== Infinity && a.t >= a.dur) p.act = null;
+      }
       const bob = Math.sin(t * 2.8 + p.phase) * 0.075;
-      p.group.position.set(p.x, p.baseY + bob, 0);
       if (p.lightFx && p.lightFx.visible) {
         const lfPulse = 1 + Math.sin(t * 4.2 + p.phase) * 0.08;
         p.lightFx.children[0].scale.set(1.6 * lfPulse, 1.6 * lfPulse, 1);
@@ -6261,15 +6338,18 @@ if (state.mode === 'single') {
         if (p.introT <= 0) { p.introDone = true; p.pulse = Math.max(p.pulse, 0.4); }
       }
       const s = p.scale * (1 + p.pulse * 0.14) * introK;
-      p.group.scale.set(s * (1 - p.pulse * 0.04), s * (1 + p.pulse * 0.06), s);
+      p.group.scale.set(s * (1 - p.pulse * 0.04) * sx, s * (1 + p.pulse * 0.06) * sy, s * sz);
+      // 以脚底为锚点做挤压拉伸，动作不会像悬浮物
+      const anchorLift = (sy - 1) * 0.86 * s;
+      p.group.position.set(p.x + offX, p.baseY + bob + dy + anchorLift, 0);
 
       const dx = p.targetX - p.x;
       const targetTilt = -clamp(dx * 0.14, -0.32, 0.32);
       const targetTurn = clamp(dx * 0.12, -0.42, 0.42);
       p.tilt += (targetTilt - p.tilt) * (1 - Math.exp(-12 * dt));
       p.turn += (targetTurn - p.turn) * (1 - Math.exp(-12 * dt));
-      p.group.rotation.z = p.tilt;
-      p.group.rotation.y = p.turn + introSpin;
+      p.group.rotation.z = p.tilt + rotZ;
+      p.group.rotation.y = p.turn + introSpin + rotY;
 
       for (const e of p.eyes) e.scale.y = eyeY;
       for (const h of p.highlights) h.visible = eyeY > 0.5;
@@ -6360,6 +6440,18 @@ if (state.mode === 'single') {
         rows = '<div class="result-row p1"><span class="avatar"></span><span class="row-name">单人得分</span><strong class="row-score">' + score + '</strong></div>';
       }
       if (reason === 'energy') html += '<div class="best-line">小提示：小煤球会扣 1 颗心，爱心可以回心哦～</div>';
+    }
+
+    // 结算动作：赢家蹦跳欢呼，输家垂头摇晃
+    const setEndAct = (p, type) => { p.act = { type, t: 0, dur: Infinity }; p.vx = 0; };
+    if (mode === 'versus') {
+      if (P1.score === P2.score) { setEndAct(P1, 'win'); setEndAct(P2, 'win'); }
+      else if (P1.score > P2.score) { setEndAct(P1, 'win'); setEndAct(P2, 'lose'); }
+      else { setEndAct(P2, 'win'); setEndAct(P1, 'lose'); }
+    } else if (reason === 'energy') {
+      setEndAct(P1, 'lose'); if (P2.visible && P2.active) setEndAct(P2, 'lose');
+    } else {
+      setEndAct(P1, 'win'); if (P2.visible && P2.active) setEndAct(P2, 'win');
     }
 
     ui.overTitle.textContent = title;
