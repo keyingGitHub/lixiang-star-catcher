@@ -56,7 +56,7 @@
   #hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:calc(clamp(10px,2.2vh,22px) + var(--sat)) calc(clamp(12px,2.4vw,34px) + var(--sar)) clamp(10px,2.2vh,22px) calc(clamp(12px,2.4vw,34px) + var(--sal));transition:opacity .3s ease, transform .3s ease}
   #hud.hidden{opacity:0;transform:translateY(-14px)}
   .hud-left{display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
-  .brand{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--panel);color:var(--panel-text);font-weight:900;font-size:clamp(12px,1.4vw,17px);letter-spacing:.06em;box-shadow:var(--shadow);border:2px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .brand{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;min-height:clamp(42px,4.2vw,54px);box-sizing:border-box;border-radius:999px;background:var(--panel);color:var(--panel-text);font-weight:900;font-size:clamp(12px,1.4vw,17px);letter-spacing:.06em;box-shadow:var(--shadow);border:2px solid var(--border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   .brand-dot{width:.9em;height:.9em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7b0,#ffb300 55%,#ff7a59);box-shadow:0 0 12px #ffd23f}
   .scores{display:flex;gap:10px;flex-wrap:wrap}
   .score-card{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:22px;background:var(--panel);border:2px solid var(--border);box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--panel-text);min-width:150px}
@@ -94,7 +94,12 @@
   .heart.empty{fill:rgba(255,255,255,.35);opacity:.65}
   .heart.pop{animation:heartPop .45s ease-out}
   @keyframes heartPop{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-10deg)}100%{transform:scale(1)}}
-  .hud-right{display:flex;justify-content:flex-end;gap:10px}
+  .hud-right{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-end;gap:10px;min-width:0}
+  .hud-buttons{display:flex;gap:10px}
+  .scores-right{justify-content:flex-end}
+  .scores-right:empty{display:none}
+  .scores-right .score-card{flex-direction:row-reverse;padding:8px 10px 8px 16px}
+  .scores-right .score-num{margin-left:0;margin-right:6px}
   .icon-btn{pointer-events:auto;width:clamp(42px,4.2vw,54px);height:clamp(42px,4.2vw,54px);border-radius:50%;border:2px solid var(--border);background:var(--panel);color:var(--panel-text);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .15s ease, background .2s ease}
   .icon-btn:hover{transform:translateY(-2px) scale(1.06)}
   .icon-btn:active{transform:scale(.94)}
@@ -267,6 +272,9 @@
     .score-name{font-size:11px}
     .score-combo{font-size:10px}
     .hud-right{gap:4px}
+    .hud-buttons{gap:4px}
+    .scores-right .score-card{flex-direction:row;padding:5px 8px}
+    .scores-right .score-num{margin-left:2px;margin-right:0}
     .icon-btn{width:34px;height:34px}
     .timer{font-size:26px;min-width:74px;padding:4px 10px 5px}
     .timer-bar{width:84px;height:8px}
@@ -309,10 +317,13 @@
         <div class="hearts hidden" id="hearts"></div>
       </div>
       <div class="hud-right">
-        <button class="icon-btn" id="btnSettings" aria-label="设置" title="设置"></button>
-        <button class="icon-btn" id="btnSound" aria-label="声音开关" title="声音开关"></button>
-        <button class="icon-btn" id="btnFull" aria-label="全屏" title="全屏"></button>
-        <button class="icon-btn" id="btnPause" aria-label="暂停" title="暂停"></button>
+        <div class="hud-buttons">
+          <button class="icon-btn" id="btnSettings" aria-label="设置" title="设置"></button>
+          <button class="icon-btn" id="btnSound" aria-label="声音开关" title="声音开关"></button>
+          <button class="icon-btn" id="btnFull" aria-label="全屏" title="全屏"></button>
+          <button class="icon-btn" id="btnPause" aria-label="暂停" title="暂停"></button>
+        </div>
+        <div class="scores scores-right" id="scoresRight"></div>
       </div>
     </header>
 
@@ -4407,6 +4418,8 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
 
   /* ---------- 背景世界（超宽屏自动铺满） ---------- */
   const bg = { clouds: [], fgClouds: [], hills: [], twinkles: [], bokeh: [], balloons: [] };
+  // 背景布局用的确定性伪随机（同一 index 在 resize 后保持稳定，避免抖动）
+  function bgRand(i, salt) { const x = Math.sin((i + 1) * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); }
   const cloudGeo = new THREE.SphereGeometry(1, 20, 14);
   const cloudMat = new THREE.MeshStandardMaterial({ color: 0xf3f6ff, roughness: 1, metalness: 0, emissive: 0xa8d4ff, emissiveIntensity: 0.2 });
 
@@ -4452,7 +4465,7 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
     // 糖果山丘
     const hillGeo = new THREE.SphereGeometry(1, 28, 18, 0, TAU, 0, Math.PI / 2);
     const hillCols = [0x5fd68f, 0x4fc9b5, 0x7bb8ff, 0xff9ecb, 0xffc76b, 0x9f8fff, 0x6fd9b0];
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 24; i++) {
       const c = hillCols[i % hillCols.length];
       const mat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, metalness: 0, emissive: c, emissiveIntensity: 0.08 });
       const m = new THREE.Mesh(hillGeo, mat);
@@ -4461,40 +4474,45 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
     }
 
     // 背景云
-    for (let i = 0; i < 14; i++) {
-      const scale = rand(0.3, 0.7);
+    for (let i = 0; i < 34; i++) {
+      const scale = 0.3 + bgRand(i, 1) * 0.42;
       const obj = makeCloud(cloudMat, scale);
       scene.add(obj);
-      bg.clouds.push({ obj, speed: rand(0.12, 0.42), margin: rand(4, 8), yFrac: rand(0.22, 0.92), z: rand(-13, -7) });
+      bg.clouds.push({ obj, speed: 0.12 + bgRand(i, 2) * 0.3, margin: 4 + bgRand(i, 3) * 4, xFrac: 0, yFrac: 0.22 + bgRand(i, 4) * 0.7, z: -13 + bgRand(i, 5) * 6 });
     }
 
     // 底部前景云
     const fgMat = new THREE.MeshStandardMaterial({ color: 0xfbe4f2, roughness: 1, metalness: 0, emissive: 0xffa8d4, emissiveIntensity: 0.12, transparent: true, opacity: 0.92 });
-    for (let i = 0; i < 8; i++) {
-      const obj = makeCloud(fgMat, rand(0.42, 0.78));
+    for (let i = 0; i < 20; i++) {
+      const obj = makeCloud(fgMat, 0.42 + bgRand(i, 21) * 0.36);
       scene.add(obj);
-      bg.fgClouds.push({ obj, speed: rand(0.08, 0.22), xFrac: rand(-0.95, 0.95), yOff: rand(-0.08, 0.24), z: rand(-3.8, -2.2), phase: rand(0, TAU) });
+      bg.fgClouds.push({ obj, speed: 0.08 + bgRand(i, 22) * 0.14, xFrac: 0, yOff: -0.08 + bgRand(i, 23) * 0.32, z: -3.8 + bgRand(i, 24) * 1.6, phase: bgRand(i, 25) * TAU });
     }
 
     // 闪烁星星
-    for (let i = 0; i < 42; i++) {
-      const mat = new THREE.SpriteMaterial({ map: sparkleTex, color: pick([0xffffff, 0xfff3a8, 0xffd1ec, 0xbdf1ff]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 });
+    const twCols = [0xffffff, 0xfff3a8, 0xffd1ec, 0xbdf1ff];
+    for (let i = 0; i < 100; i++) {
+      const mat = new THREE.SpriteMaterial({ map: sparkleTex, color: twCols[i % 4], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 });
       const s = new THREE.Sprite(mat); scene.add(s);
-      bg.twinkles.push({ s, xFrac: rand(-1.02, 1.02), yFrac: rand(0.25, 0.98), z: rand(-18, -9), size: rand(0.3, 0.75), phase: rand(0, TAU), speed: rand(0.8, 2.4), base: rand(0.5, 0.95), rot: rand(0, TAU) });
+      bg.twinkles.push({ s, xFrac: 0, yFrac: 0.25 + bgRand(i, 31) * 0.73, z: -18 + bgRand(i, 32) * 9, size: 0.3 + bgRand(i, 33) * 0.45, phase: bgRand(i, 34) * TAU, speed: 0.8 + bgRand(i, 35) * 1.6, base: 0.5 + bgRand(i, 36) * 0.45, rot: bgRand(i, 37) * TAU });
     }
 
     // 梦幻光斑
-    for (let i = 0; i < 16; i++) {
-      const mat = new THREE.SpriteMaterial({ map: glowTex, color: pick([0xffd6f0, 0xc9f0ff, 0xfff3b0, 0xd9c8ff]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: rand(0.03, 0.075) });
+    const bkCols = [0xffd6f0, 0xc9f0ff, 0xfff3b0, 0xd9c8ff];
+    for (let i = 0; i < 40; i++) {
+      const op = 0.03 + bgRand(i, 41) * 0.045;
+      const mat = new THREE.SpriteMaterial({ map: glowTex, color: bkCols[i % 4], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op });
       const s = new THREE.Sprite(mat);
-      const size = rand(2.2, 4.6);
+      const size = 2.2 + bgRand(i, 42) * 2.4;
       s.scale.setScalar(size);
       scene.add(s);
-      bg.bokeh.push({ s, vy: rand(0.08, 0.28), phase: rand(0, TAU), xFrac: rand(-1, 1), yFrac: rand(0, 1), base: mat.opacity, size });
+      bg.bokeh.push({ s, vy: 0.08 + bgRand(i, 43) * 0.2, phase: bgRand(i, 44) * TAU, xFrac: 0, yFrac: bgRand(i, 45), base: op, size });
     }
 
-    // 气球
-    [0xff7ab8, 0xffd23f, 0x6fd0ff, 0xb388ff].forEach((c, i) => {
+    // 气球（按宽高比启用 4/6/8/10 个，位置由 layoutBackground 统一铺开）
+    const balCols = [0xff7ab8, 0xffd23f, 0x6fd0ff, 0xb388ff, 0xff9f6b, 0x7fe0c0];
+    for (let i = 0; i < 10; i++) {
+      const c = balCols[i % balCols.length];
       const g = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.05, emissive: c, emissiveIntensity: 0.2 });
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), mat); b.scale.set(1, 1.22, 1); g.add(b);
@@ -4503,10 +4521,8 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
       const hl = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 })); hl.position.set(-0.22, 0.32, 0.5); hl.scale.set(1, 1.4, 0.4); g.add(hl);
       g.position.z = -11;
       scene.add(g);
-      const xFrac = [-0.86, 0.86, -0.68, 0.7][i];
-      const yOff = [3.3, 3.8, 2.5, 2.7][i];
-      bg.balloons.push({ g, xFrac, yOff, phase: rand(0, TAU), baseY: 0 });
-    });
+      bg.balloons.push({ g, xFrac: 0, yOff: 0, phase: bgRand(i, 51) * TAU, baseY: 0 });
+    }
   }
 
   function makeSwirlTexture(base) {
@@ -4589,62 +4605,113 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
       g.userData.head = head;
       return g;
     };
-    const defs = [
-      ['lollipop', 0, -0.9, 0.95, 0.95], ['mushroom', 0xff6f91, -0.74, 0.78, 0.95], ['gumdrop', 0x7fe0c0, -0.58, 0.7, 0.9],
-      ['pinwheel', 0, -0.42, 0.82, 0.95], ['mushroom', 0xffa94d, -0.26, 0.66, 0.8], ['gumdrop', 0xb7a8ff, -0.1, 0.72, 0.9],
-      ['lollipop', 1, 0.1, 0.9, 0.9], ['mushroom', 0xb388ff, 0.27, 0.7, 0.85], ['gumdrop', 0xffd68a, 0.42, 0.78, 0.85],
-      ['pinwheel', 1, 0.58, 0.9, 0.95], ['mushroom', 0xff6f91, 0.74, 0.72, 0.9], ['lollipop', 2, 0.9, 0.88, 0.9]
-    ];
-    for (const d of defs) {
+    // 最多 26 个糖果道具，按宽高比启用其中前 N 个（由 layoutBackground 统一铺开）
+    const kinds = ['lollipop', 'mushroom', 'gumdrop', 'pinwheel'];
+    const mushCols = [0xff6f91, 0xffa94d, 0xb388ff, 0x6fd0ff, 0xff8fb1];
+    const gumCols = [0x7fe0c0, 0xb7a8ff, 0xffd68a, 0xff9ecb, 0x8fd3ff];
+    for (let i = 0; i < 26; i++) {
+      const kind = kinds[i % 4];
       let g;
-      if (d[0] === 'lollipop') g = makeLollipop(d[1]);
-      else if (d[0] === 'mushroom') g = makeMushroom(d[1]);
-      else if (d[0] === 'gumdrop') g = makeGumdrop(d[1]);
+      if (kind === 'lollipop') g = makeLollipop(i % 3);
+      else if (kind === 'mushroom') g = makeMushroom(mushCols[(i >> 1) % mushCols.length]);
+      else if (kind === 'gumdrop') g = makeGumdrop(gumCols[(i >> 1) % gumCols.length]);
       else g = makePinwheel();
-      g.position.z = -11.2 + rand(-0.4, 0.4);
+      g.position.z = -11.2 + (bgRand(i, 61) - 0.5) * 0.8;
       scene.add(g);
-      bg.props.push({ g, xFrac: d[2], yOff: d[3], scale: d[4], spin: rand(1.2, 2.2) * (d[1] === 1 ? -1 : 1), head: g.userData.head || null });
+      bg.props.push({ g, yOff: 0.66 + bgRand(i, 62) * 0.28, scale: 0.76 + bgRand(i, 63) * 0.22, spin: (1.2 + bgRand(i, 64) * 1.0) * (i % 8 === 7 ? -1 : 1), head: g.userData.head || null });
     }
     const shootMat = new THREE.SpriteMaterial({ map: sparkleTex, color: 0xfff6c8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
     const shoot = new THREE.Sprite(shootMat); shoot.scale.setScalar(0.9); shoot.visible = false; scene.add(shoot);
     bg.shoot = { s: shoot, t: -1, next: 2.5, vx: 0, vy: 0 };
   }
 
+  // 背景元素位于负 z 深度：按透视把 x 放大 (dist - z) / dist，超宽屏才能铺满左右两侧
+  function bgDepthK(z) { return (world.dist - z) / world.dist; }
+
   function layoutBackground() {
     const W = world;
-    bg.sun.position.set(-Math.min(W.halfW * 0.62, 8.4), W.topY - 1.5, -20);
-    bg.rainbow.position.set(Math.min(W.halfW * 0.46, 8.2), W.bottomY + 1.0, -16);
-    bg.planet.position.set(Math.min(W.halfW * 0.62, 8.6), W.topY - 1.6, -17);
-    const n = bg.hills.length;
-    const spread = W.halfW + 2.5;
+    const aspect = W.halfW / Math.max(0.001, W.halfH);
+    const density = Math.max(1, aspect / (16 / 9)); // 16:9 = 1，32:9 = 2，3.75:1 ≈ 2.1
+    const k20 = bgDepthK(-20), k16 = bgDepthK(-16), k17 = bgDepthK(-17);
+    bg.sun.position.set(-Math.min(W.halfW * 0.62, 11.5) * k20, W.topY - 1.5, -20);
+    bg.rainbow.position.set(Math.min(W.halfW * 0.34, 7.2) * k16, W.bottomY + 1.0, -16);
+    bg.planet.position.set(Math.min(W.halfW * 0.6, 12.5) * k17, W.topY - 1.6, -17);
+
+    // 山丘：按 16:9 的密度（11 个）随宽高比增加数量，轻微错落 + 交替前后景深
+    const nHills = clamp(Math.round(11 * density), 11, bg.hills.length);
+    const hillHalf = W.halfW * bgDepthK(-12.8) + 2.6;
     bg.hills.forEach((h, i) => {
-      const x = -spread + (i / (n - 1)) * 2 * spread + (i % 2 ? 0.7 : -0.4);
-      h.mesh.position.set(x, W.bottomY - 0.3, -12 - (i % 2) * 1.8);
-      h.mesh.scale.set(2.2 + (i % 3) * 0.55, 1.25 + ((i * 7) % 4) * 0.38, 1.8);
+      if (i >= nHills) { h.mesh.visible = false; return; }
+      h.mesh.visible = true;
+      const z = -12 - (i % 2) * 1.8;
+      const spacing = (2 * hillHalf) / (nHills - 1);
+      const jitter = (bgRand(i, 71) - 0.5) * spacing * 0.55;
+      const x = -hillHalf + i * spacing + jitter;
+      h.mesh.position.set(x, W.bottomY - 0.3, z);
+      h.mesh.scale.set(2.1 + bgRand(i, 72) * 1.15, 1.2 + bgRand(i, 73) * 1.15, 1.8);
     });
-    bg.clouds.forEach((c) => {
-      c.obj.position.set(rand(-W.halfW - 4, W.halfW + 4), W.bottomY + c.yFrac * (W.topY - W.bottomY), c.z);
+
+    // 云朵：数量随宽高比增长（14 → 32），均匀铺开 + 抖动，保持错落
+    const nClouds = clamp(Math.round(14 * density), 14, bg.clouds.length);
+    bg.clouds.forEach((c, i) => {
+      if (i >= nClouds) { c.obj.visible = false; return; }
+      c.obj.visible = true;
+      const frac = ((i + 0.5) / nClouds) * 2.2 - 1.1 + (bgRand(i, 81) - 0.5) * 0.16;
+      c.obj.position.set(frac * (W.halfW * bgDepthK(c.z) + 4), W.bottomY + c.yFrac * (W.topY - W.bottomY), c.z);
     });
-    bg.fgClouds.forEach((c) => {
-      c.obj.position.set(c.xFrac * (W.halfW + 2), W.bottomY + c.yOff, c.z);
+
+    // 前景云
+    const nFg = clamp(Math.round(8 * density), 8, bg.fgClouds.length);
+    bg.fgClouds.forEach((c, i) => {
+      if (i >= nFg) { c.obj.visible = false; return; }
+      c.obj.visible = true;
+      const frac = ((i + 0.5) / nFg) * 2.0 - 1.0 + (bgRand(i, 91) - 0.5) * 0.2;
+      c.obj.position.set(frac * (W.halfW * bgDepthK(c.z) + 2), W.bottomY + c.yOff, c.z);
     });
-    bg.twinkles.forEach((s) => {
-      s.s.position.set(s.xFrac * (W.halfW + 2), W.bottomY + s.yFrac * (W.topY - W.bottomY), s.z);
+
+    // 闪烁星
+    const nTw = clamp(Math.round(42 * density), 42, bg.twinkles.length);
+    bg.twinkles.forEach((s, i) => {
+      if (i >= nTw) { s.s.visible = false; return; }
+      s.s.visible = true;
+      const frac = ((i + 0.5) / nTw) * 2.1 - 1.05 + (bgRand(i, 101) - 0.5) * 0.12;
+      s.s.position.set(frac * (W.halfW * bgDepthK(s.z) + 2), W.bottomY + s.yFrac * (W.topY - W.bottomY), s.z);
       s.s.scale.setScalar(s.size);
     });
-    bg.bokeh.forEach((b) => {
-      b.s.position.set(b.xFrac * W.halfW, W.bottomY + b.yFrac * (W.topY - W.bottomY), -6.5);
+
+    // 光斑
+    const nBk = clamp(Math.round(16 * density), 16, bg.bokeh.length);
+    bg.bokeh.forEach((b, i) => {
+      if (i >= nBk) { b.s.visible = false; return; }
+      b.s.visible = true;
+      const frac = ((i + 0.5) / nBk) * 2.0 - 1.0 + (bgRand(i, 111) - 0.5) * 0.2;
+      b.s.position.set(frac * W.halfW * bgDepthK(-6.5), W.bottomY + b.yFrac * (W.topY - W.bottomY), -6.5);
       b.s.scale.setScalar(b.size);
     });
-    bg.balloons.forEach((b) => {
-      b.g.position.set(b.xFrac * W.halfW, W.bottomY + b.yOff, -11);
+
+    // 气球
+    const nBal = aspect >= 2.8 ? 10 : aspect >= 2.2 ? 6 : 4;
+    const balY = [3.3, 3.8, 2.5, 2.7, 3.1, 3.5, 2.8, 3.6, 2.9, 3.2];
+    bg.balloons.forEach((b, i) => {
+      if (i >= nBal) { b.g.visible = false; return; }
+      b.g.visible = true;
+      const frac = ((i + 0.5) / nBal) * 1.84 - 0.92 + (bgRand(i, 121) - 0.5) * 0.08;
+      b.yOff = balY[i % balY.length];
+      b.g.position.set(frac * W.halfW * bgDepthK(-11) * 0.94, W.bottomY + b.yOff, -11);
       b.baseY = W.bottomY + b.yOff;
       b.g.scale.setScalar(0.82);
     });
+
+    // 糖果道具：按 16:9 的密度（12 个）随宽高比增长到 26 个
     if (bg.props) {
-      bg.props.forEach((p) => {
-        p.g.position.x = p.xFrac * W.halfW * 0.92;
-        p.g.position.y = W.bottomY + p.yOff;
+      const nProps = clamp(Math.round(12 * density), 12, bg.props.length);
+      const propHalf = W.halfW * bgDepthK(-11.2) * 0.94;
+      bg.props.forEach((p, i) => {
+        if (i >= nProps) { p.g.visible = false; return; }
+        p.g.visible = true;
+        const spacing = (2 * propHalf) / (nProps - 1);
+        const x = -propHalf + i * spacing + (bgRand(i, 131) - 0.5) * spacing * 0.5;
+        p.g.position.set(x, W.bottomY + p.yOff, p.g.position.z);
         p.g.scale.setScalar(p.scale * (W.isWide ? 1.05 : 1));
       });
     }
@@ -5476,12 +5543,16 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
   }
 
   function buildScoreCards() {
+    const sr = document.getElementById('scoresRight');
+    if (sr && state.mode !== 'versus') sr.innerHTML = '';
     if (state.mode === 'coop') {
       ui.scores.innerHTML = '<div class="score-card coop"><span class="avatar"></span><span class="avatar"></span><div class="score-meta"><span class="score-name">合作得分</span><span class="score-combo" id="combo1">连击 ×0</span></div><strong class="score-num" id="score1">0</strong></div>';
     } else if (state.mode === 'single') {
       ui.scores.innerHTML = '<div class="score-card p1"><span class="avatar"></span><div class="score-meta"><span class="score-name">单人得分</span><span class="score-combo" id="combo1">连击 ×0</span></div><strong class="score-num" id="score1">0</strong></div>';
     } else {
-      ui.scores.innerHTML = '<div class="score-card p1"><span class="avatar"></span><div class="score-meta"><span class="score-name">团团</span><span class="score-combo" id="combo1">连击 ×0</span></div><strong class="score-num" id="score1">0</strong></div><div class="score-card p2"><span class="avatar"></span><div class="score-meta"><span class="score-name">飞飞</span><span class="score-combo" id="combo2">连击 ×0</span></div><strong class="score-num" id="score2">0</strong></div>';
+      ui.scores.innerHTML = '<div class="score-card p1"><span class="avatar"></span><div class="score-meta"><span class="score-name">团团</span><span class="score-combo" id="combo1">连击 ×0</span></div><strong class="score-num" id="score1">0</strong></div>';
+      const sr = document.getElementById('scoresRight');
+      if (sr) sr.innerHTML = '<div class="score-card p2"><span class="avatar"></span><div class="score-meta"><span class="score-name">飞飞</span><span class="score-combo" id="combo2">连击 ×0</span></div><strong class="score-num" id="score2">0</strong></div>';
     }
     ui.score1 = document.getElementById('score1');
     ui.combo1 = document.getElementById('combo1');
@@ -5687,7 +5758,9 @@ window.__SC_MODELS = {"basic": "data:model/gltf-binary;base64,Z2xURgIAAAC8SA8AUA
     } else {
       x = rand(-F + 0.6, F - 0.6);
     }
-    const speed = lerp(3.0, 4.8, progress) * world.speedScale * rand(0.92, 1.1);
+    // 速度增加随机性：整体随机 × 类型差异（水晶/星星略飘忽，幸运星稍快，煤球稍沉）
+    const typeSpeed = type === 'bomb' ? rand(0.86, 1.18) : type === 'lucky' ? rand(0.9, 1.12) : type === 'gem' ? rand(0.8, 1.34) : type === 'heart' ? rand(0.84, 1.24) : rand(0.8, 1.32);
+    const speed = lerp(3.0, 4.8, progress) * world.speedScale * rand(0.74, 1.3) * typeSpeed;
     items.push(makeItem(type, x, world.spawnY, { vy: speed }));
   }
 
@@ -6073,28 +6146,32 @@ if (state.mode === 'single') {
   function updateAmbient(dt) {
     const t = clockT;
     for (const c of bg.clouds) {
+      if (!c.obj.visible) continue;
       c.obj.position.x += c.speed * dt;
-      const lim = world.halfW + c.margin;
+      const lim = world.halfW * bgDepthK(c.z) + c.margin;
       if (c.obj.position.x > lim) c.obj.position.x = -lim;
     }
     for (const c of bg.fgClouds) {
+      if (!c.obj.visible) continue;
       c.obj.position.x += c.speed * dt * 0.6;
-      const lim = world.halfW + 4;
+      const lim = world.halfW * bgDepthK(c.z) + 4;
       if (c.obj.position.x > lim) c.obj.position.x = -lim;
       c.obj.position.y = world.bottomY + c.yOff + Math.sin(t * 0.6 + c.phase) * 0.12;
     }
     for (const s of bg.twinkles) {
+      if (!s.s.visible) continue;
       const k = 0.5 + 0.5 * Math.sin(t * s.speed + s.phase);
       s.s.material.opacity = s.base * (0.25 + 0.75 * k);
       s.s.material.rotation = s.rot + t * 0.4;
       s.s.scale.setScalar(s.size * (0.75 + 0.5 * k));
     }
     for (const b of bg.bokeh) {
+      if (!b.s.visible) continue;
       b.s.position.y += b.vy * dt;
       b.s.position.x += Math.sin(t * 0.4 + b.phase) * 0.12 * dt;
       if (b.s.position.y > world.topY + 3) {
         b.s.position.y = world.bottomY - 3;
-        b.s.position.x = rand(-world.halfW, world.halfW);
+        b.s.position.x = rand(-world.halfW, world.halfW) * bgDepthK(-6.5);
       }
     }
     bg.planet.rotation.y += dt * 0.25;
@@ -6102,13 +6179,14 @@ if (state.mode === 'single') {
     bg.planetMoon.position.x = Math.cos(t * 0.7) * 2.2;
     bg.planetMoon.position.z = Math.sin(t * 0.7) * 2.2;
     for (const b of bg.balloons) {
+      if (!b.g.visible) continue;
       b.g.rotation.z = Math.sin(t * 0.8 + b.phase) * 0.08;
       b.g.position.y = b.baseY + Math.sin(t * 1.1 + b.phase) * 0.25;
     }
     bg.sun.material.opacity = 0.5 + 0.1 * Math.sin(t * 0.9);
     if (bg.props) {
       for (const pr of bg.props) {
-        if (pr.head) pr.head.rotation.z += dt * pr.spin;
+        if (pr.g.visible && pr.head) pr.head.rotation.z += dt * pr.spin;
       }
     }
     const sh = bg.shoot;
